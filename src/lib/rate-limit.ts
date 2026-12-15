@@ -7,7 +7,14 @@ import { serviceClient } from './supabase/service';
 /** IP da requisição, anonimizado com hash + sal (não guardamos IPs em texto puro). */
 export async function requesterKey() {
   const h = await headers();
-  const ip = h.get('x-real-ip') ?? h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
+  // Na Cloudflare o IP real vem em cf-connecting-ip, gravado pela própria Cloudflare. Fora dela
+  // (Vercel, local) esse cabeçalho poderia ser forjado pelo visitante, por isso só é lido lá.
+  const naCloudflare = typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers';
+  const ip =
+    (naCloudflare ? h.get('cf-connecting-ip') : null) ??
+    h.get('x-real-ip') ??
+    h.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    'unknown';
   return createHash('sha256').update(`${env().RATE_LIMIT_SALT}:${ip}`).digest('hex').slice(0, 32);
 }
 

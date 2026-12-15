@@ -1,0 +1,13 @@
+{
+  // Worker da Cloudflare (gerado pelo adaptador OpenNext em .open-next/).
+  // Endereço: https://raphaellaleao.ikondigital.com.br (Configurações → Domínios e rotas).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "agenda-raphaella-leao",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Roda o Worker perto do banco (Supabase) para as páginas carregarem mais rápido.
+  "placement": { "mode": "smart" },
+  "observability": { "enabled": true }
+}

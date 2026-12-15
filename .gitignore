@@ -7,3 +7,8 @@ out
 *.tsbuildinfo
 next-env.d.ts
 test-results
+
+# Cloudflare
+.open-next
+.wrangler
+.dev.vars

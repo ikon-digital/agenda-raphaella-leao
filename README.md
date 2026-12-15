@@ -2,14 +2,14 @@
 
 Site, agendamento online e painel administrativo (agenda, clientes, serviços e controle financeiro manual).
 
-**Stack:** Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage) · deploy na Vercel.
+**Stack:** Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage) · hospedado na Cloudflare (Workers, via OpenNext).
 
 ---
 
 ## 1. Arquitetura em uma página
 
 ```
-Navegador ──► Next.js (Vercel) ──► Supabase
+Navegador ──► Next.js (Cloudflare) ──► Supabase
                 │                    ├─ Postgres  (RLS em todas as tabelas)
                 │                    ├─ Auth      (login da proprietária)
                 │                    └─ Storage   (fotos — bucket "media")
@@ -90,13 +90,18 @@ Navegador ──► Next.js (Vercel) ──► Supabase
    "Inactivity timeout" (ex.: 24 h). Em **Authentication → Rate Limits**, mantenha os limites padrão.
 8. **Project Settings → API**: copie a **URL**, a chave **anon/publishable** e a **service_role/secret**.
 
-### 2.2 Vercel
-1. Suba esta pasta para um repositório no GitHub e importe na Vercel.
-2. Em **Settings → Environment Variables**, cadastre (veja `.env.example`):
+### 2.2 Cloudflare
+1. Em **Workers e Pages → Criar → Importar repositório**, escolha este repositório (organização `ikon-digital`).
+   - Comando de build: `npx opennextjs-cloudflare build`
+   - Comando de implantação: `npx opennextjs-cloudflare deploy`
+   - **Variáveis de build:** `SITE_URL` (usado no `robots.txt` e na imagem de compartilhamento).
+2. Em **Configurações → Variáveis e segredos**, cadastre como **Segredo** (veja `.env.example`):
    `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SITE_URL`, `RATE_LIMIT_SALT`
-   (gere o sal com `openssl rand -hex 32`).
-3. Deploy. Se usar domínio próprio, configure em **Domains** e atualize `SITE_URL`.
-   > Se as imagens forem servidas por um domínio personalizado do Supabase, ajuste `images.remotePatterns` em `next.config.ts`.
+   (gere o sal com `openssl rand -hex 32`) e, se usar, as de e-mail e WhatsApp.
+3. Em **Configurações → Domínios e rotas**, adicione `raphaellaleao.ikondigital.com.br` e deixe `SITE_URL` igual a ele.
+4. No Supabase, **Authentication → URL Configuration**: `Site URL` = o mesmo endereço.
+
+Para testar localmente como na Cloudflare: crie `.dev.vars` (mesmo formato do `.env.local`) e rode `npm run preview`.
 
 ### 2.3 Primeiro acesso ao painel (`/admin`)
 1. **Configurações:** WhatsApp, Instagram, endereço, textos, foto de capa, regras da agenda.
@@ -156,7 +161,7 @@ painel lista o que ainda falta).
 
 ### Avisos
 - **Nova solicitação → e-mail para a proprietária** (via [Resend](https://resend.com), opcional). Cadastre na
-  Vercel `RESEND_API_KEY` e `NOTIFY_EMAIL` (veja `.env.example`). Sem domínio próprio verificado no Resend, o
+  Cloudflare `RESEND_API_KEY` e `NOTIFY_EMAIL` (veja `.env.example`). Sem domínio próprio verificado no Resend, o
   remetente `onboarding@resend.dev` só entrega para o e-mail dono da conta Resend. O envio acontece depois da
   resposta à cliente e nunca impede o agendamento.
 - **Confirmação → WhatsApp em 1 toque para a cliente:** ao confirmar no painel, aparece "Avisar cliente no

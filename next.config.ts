@@ -21,6 +21,9 @@ const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   images: {
+    // Hospedado na Cloudflare: as fotos já são reduzidas no navegador antes do envio (painel),
+    // então são servidas direto do Supabase Storage, sem otimizador de imagens.
+    unoptimized: true,
     remotePatterns: [
       { protocol: 'https', hostname: supabaseHost, pathname: '/storage/v1/object/public/**' },
     ],
