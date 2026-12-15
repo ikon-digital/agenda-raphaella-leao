@@ -27,3 +27,9 @@ export function env(): Env {
 export function isConfigured(): boolean {
   return schema.safeParse(process.env).success;
 }
+
+/** Nomes (nunca os valores) das variáveis ausentes ou inválidas, para o aviso de configuração. */
+export function invalidEnvNames(): string[] {
+  const parsed = schema.safeParse(process.env);
+  return parsed.success ? [] : [...new Set(parsed.error.issues.map((i) => i.path.join('.')))];
+}
