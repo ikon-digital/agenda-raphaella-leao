@@ -3,6 +3,12 @@ import { cache } from 'react';
 import { serviceClient } from './supabase/service';
 import type { BusinessHour, GalleryImage, Service, Settings } from './types';
 
+// Registra só código e mensagem do erro do banco (nunca chaves) nos logs do servidor.
+function fail(what: string, error: { code?: string; message?: string; details?: string; hint?: string }): never {
+  console.error(`[public-data] ${what}:`, error.code ?? '', error.message ?? '', error.details ?? '', error.hint ?? '');
+  throw new Error(`Falha ao carregar ${what}`);
+}
+
 // Somente colunas públicas são selecionadas.
 const SETTINGS_PUBLIC = [
   'business_name', 'tagline', 'about_text', 'whatsapp_number', 'instagram_url', 'address_line',
@@ -14,7 +20,7 @@ const SETTINGS_PUBLIC = [
 
 export const getSettings = cache(async (): Promise<Settings> => {
   const { data, error } = await serviceClient().from('settings').select(SETTINGS_PUBLIC).eq('id', true).single();
-  if (error) throw new Error('Falha ao carregar configurações');
+  if (error) fail('configurações', error);
   return data as unknown as Settings;
 });
 
@@ -26,7 +32,7 @@ export const getActiveServices = cache(async (): Promise<Service[]> => {
     .is('archived_at', null)
     .order('display_order')
     .order('name');
-  if (error) throw new Error('Falha ao carregar serviços');
+  if (error) fail('serviços', error);
   return (data ?? []) as Service[];
 });
 
@@ -38,7 +44,7 @@ export const getGallery = cache(async (): Promise<GalleryImage[]> => {
     .order('display_order')
     .order('created_at', { ascending: false })
     .limit(48);
-  if (error) throw new Error('Falha ao carregar galeria');
+  if (error) fail('galeria', error);
   return (data ?? []) as GalleryImage[];
 });
 
@@ -48,6 +54,6 @@ export const getBusinessHours = cache(async (): Promise<BusinessHour[]> => {
     .select('id,weekday,start_time,end_time')
     .order('weekday')
     .order('start_time');
-  if (error) throw new Error('Falha ao carregar horários');
+  if (error) fail('horários', error);
   return (data ?? []) as BusinessHour[];
 });
