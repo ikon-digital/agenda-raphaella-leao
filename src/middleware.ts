@@ -35,7 +35,7 @@ export async function middleware(req: NextRequest) {
 
   if (pathname.startsWith('/admin') && process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
     // Renova a sessão (token curto) e barra quem não está logada.
-    const supabase = createServerClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY, {
+    const supabase = createServerClient(new URL(process.env.SUPABASE_URL).origin, process.env.SUPABASE_ANON_KEY, {
       cookies: {
         getAll: () => req.cookies.getAll(),
         setAll: (list) => {

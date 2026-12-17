@@ -2,7 +2,8 @@ import 'server-only';
 import { z } from 'zod';
 
 const schema = z.object({
-  SUPABASE_URL: z.url(),
+  // Aceita a URL com sobras ("/rest/v1", barra final) e usa só a origem: https://xxxx.supabase.co
+  SUPABASE_URL: z.url().transform((u) => new URL(u).origin),
   SUPABASE_ANON_KEY: z.string().min(20),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20),
   SITE_URL: z.url().default('http://localhost:3000'),
